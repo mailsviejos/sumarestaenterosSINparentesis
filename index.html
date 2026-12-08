@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sumas y restas de números enteros</title>
+<title>Suma de números enteros</title>
 
 <style>
 * {
@@ -39,16 +39,6 @@ h1 {
 h2 {
     font-size: clamp(19px, 2vw, 27px);
     margin: 5px;
-}
-
-select {
-    padding: 9px 15px;
-    font-size: clamp(19px, 2vw, 27px);
-    font-weight: bold;
-    border-radius: 10px;
-    border: 2px solid #8095ad;
-    background: white;
-    color: #172f50;
 }
 
 .suma {
@@ -106,6 +96,7 @@ select {
 .cero {
     font-size: clamp(19px, 2vw, 26px);
     color: #52657b;
+    font-weight: normal;
 }
 
 .respuesta {
@@ -139,11 +130,6 @@ button {
 
 button:hover {
     background: #0e4f86;
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 #mensaje {
@@ -195,20 +181,10 @@ button:disabled {
 
 <div class="contenedor">
 
-    <h1>SUMAS Y RESTAS DE NÚMEROS ENTEROS</h1>
+    <h1>SUMA DE NÚMEROS ENTEROS</h1>
 
     <div>
-        <h2>¿Qué operación quieres resolver?</h2>
-
-        <select id="tipoOperacion" onchange="nuevaOperacion()">
-            <option value="suma">SUMAS</option>
-            <option value="resta">RESTAS</option>
-            <option value="ambas">SUMAS Y RESTAS ALEATORIAS</option>
-        </select>
-    </div>
-
-    <div>
-        <h2>Resuelve la siguiente operación:</h2>
+        <h2>Resuelve la siguiente suma:</h2>
         <div class="suma" id="suma"></div>
     </div>
 
@@ -228,17 +204,15 @@ button:disabled {
 
     <div class="respuesta">
         <label for="respuesta">Tu respuesta:</label>
-        <input type="number" id="respuesta" placeholder="¿?">
-        <button id="botonComprobar" onclick="comprobar()">
-            Comprobar
-        </button>
+        <input type="number" id="respuesta" placeholder="¿?" />
+        <button onclick="comprobar()">Comprobar</button>
     </div>
 
     <div id="mensaje"></div>
 
     <div id="resolucion">
 
-        <h2>Resolución de la operación</h2>
+        <h2>Resolución de la suma</h2>
 
         <div class="resultado-final" id="resultadoNumerico"></div>
 
@@ -247,8 +221,8 @@ button:disabled {
             <div class="circulos" id="circulosResultado"></div>
         </div>
 
-        <button class="nueva" onclick="nuevaOperacion()">
-            ¡Resolver otra operación!
+        <button class="nueva" onclick="nuevaSuma()">
+            Nueva suma
         </button>
 
     </div>
@@ -259,30 +233,27 @@ button:disabled {
 let numero1;
 let numero2;
 let resultado;
-let operacionActual;
 
-// Mostrar una operación sin paréntesis
-function mostrarOperacion(a, b, operacion) {
-
-    if (operacion === "suma") {
-        return a + (b < 0
-            ? " - " + Math.abs(b)
-            : " + " + b);
-    }
-
-    return a + (b < 0
-        ? " + " + Math.abs(b)
-        : " - " + b);
+// Escribe un número con su signo
+function formato(n) {
+    return n > 0 ? "+" + n : String(n);
 }
 
-// Dibujar los círculos de un número entero
-function dibujarCirculos(elemento, numero) {
+function mostrarSuma(a, b) {
+    let primerNumero = String(a);
+    let segundoNumero = b < 0
+        ? " - " + Math.abs(b)
+        : " + " + b;
 
+    return primerNumero + segundoNumero;
+}
+    
+// Genera los círculos de un número entero
+function dibujarCirculos(elemento, numero) {
     elemento.innerHTML = "";
 
     if (numero === 0) {
-        elemento.innerHTML =
-            '<span class="cero">0 (sin círculos)</span>';
+        elemento.innerHTML = '<span class="cero">0 (sin círculos)</span>';
         return;
     }
 
@@ -295,36 +266,21 @@ function dibujarCirculos(elemento, numero) {
     }
 }
 
-// Generar una nueva operación
-function nuevaOperacion() {
-
-    const seleccion =
-        document.getElementById("tipoOperacion").value;
-
-    if (seleccion === "ambas") {
-        operacionActual =
-            Math.random() < 0.5 ? "suma" : "resta";
-    } else {
-        operacionActual = seleccion;
-    }
-
+// Crear una nueva suma
+function nuevaSuma() {
     numero1 = Math.floor(Math.random() * 19) - 9;
     numero2 = Math.floor(Math.random() * 19) - 9;
 
-    if (operacionActual === "suma") {
-        resultado = numero1 + numero2;
-    } else {
-        resultado = numero1 - numero2;
-    }
+    resultado = numero1 + numero2;
 
     document.getElementById("suma").textContent =
-        mostrarOperacion(numero1, numero2, operacionActual);
+        mostrarSuma(numero1, numero2);
 
     document.getElementById("etiqueta1").textContent =
-        "Primer número: " + numero1;
+        "Primer número: " + formato(numero1);
 
     document.getElementById("etiqueta2").textContent =
-        "Segundo número: " + numero2;
+        "Segundo número: " + formato(numero2);
 
     dibujarCirculos(
         document.getElementById("circulos1"),
@@ -337,25 +293,22 @@ function nuevaOperacion() {
     );
 
     document.getElementById("respuesta").value = "";
-    document.getElementById("respuesta").disabled = false;
-
     document.getElementById("mensaje").textContent = "";
     document.getElementById("resolucion").style.display = "none";
+    document.getElementById("respuesta").disabled = false;
 
-    document.getElementById("botonComprobar").disabled = false;
+    document.querySelector("button[onclick='comprobar()']").disabled = false;
 }
 
 // Comprobar la respuesta
 function comprobar() {
-
     const campo = document.getElementById("respuesta");
     const valor = campo.value.trim();
 
     if (valor === "" || !Number.isInteger(Number(valor))) {
         document.getElementById("mensaje").textContent =
             "Introduce un número entero.";
-        document.getElementById("mensaje").style.color =
-            "#b36b00";
+        document.getElementById("mensaje").style.color = "#b36b00";
         return;
     }
 
@@ -371,10 +324,12 @@ function comprobar() {
         mensaje.style.color = "#c62828";
     }
 
+    // Mostrar la resolución numérica
     document.getElementById("resultadoNumerico").textContent =
-        mostrarOperacion(numero1, numero2, operacionActual) +
-        " = " + resultado;
+        "(" + formato(numero1) + ") + (" +
+        formato(numero2) + ") = " + formato(resultado);
 
+    // Mostrar los círculos del resultado
     dibujarCirculos(
         document.getElementById("circulosResultado"),
         resultado
@@ -383,12 +338,11 @@ function comprobar() {
     document.getElementById("resolucion").style.display = "block";
 
     campo.disabled = true;
-    document.getElementById("botonComprobar").disabled = true;
+    document.querySelector("button[onclick='comprobar()']").disabled = true;
 }
 
 // Iniciar el programa
-nuevaOperacion();
-
+nuevaSuma();
 </script>
 
 </body>
