@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumas y restas de números enteros</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #edf3fa;
+    color: #172f50;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.contenedor {
+    width: 100%;
+    height: 100vh;
+    padding: 14px 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    text-align: center;
+}
+
+h1 {
+    font-size: clamp(26px, 3vw, 42px);
+    margin: 0;
+}
+
+h2 {
+    font-size: clamp(19px, 2vw, 27px);
+    margin: 5px;
+}
+
+select {
+    padding: 9px 15px;
+    font-size: clamp(19px, 2vw, 27px);
+    font-weight: bold;
+    border-radius: 10px;
+    border: 2px solid #8095ad;
+    background: white;
+    color: #172f50;
+}
+
+.suma {
+    font-size: clamp(32px, 4vw, 55px);
+    font-weight: bold;
+    margin: 5px;
+}
+
+.grupos {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: clamp(20px, 5vw, 75px);
+    width: 100%;
+}
+
+.grupo {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.etiqueta {
+    font-size: clamp(17px, 1.8vw, 24px);
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.circulos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 5px;
+    min-height: 65px;
+    max-height: 150px;
+    overflow: hidden;
+}
+
+.circulo {
+    width: clamp(22px, 2.5vw, 34px);
+    height: clamp(22px, 2.5vw, 34px);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.rojo {
+    background: #e53935;
+}
+
+.azul {
+    background: #2878d0;
+}
+
+.cero {
+    font-size: clamp(19px, 2vw, 26px);
+    color: #52657b;
+}
+
+.respuesta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: clamp(20px, 2.2vw, 30px);
+}
+
+input {
+    width: 150px;
+    padding: 10px;
+    font-size: clamp(22px, 2.5vw, 32px);
+    text-align: center;
+    border: 2px solid #8095ad;
+    border-radius: 10px;
+}
+
+button {
+    padding: 12px 25px;
+    font-size: clamp(18px, 2vw, 25px);
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #1769aa;
+    color: white;
+}
+
+button:hover {
+    background: #0e4f86;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#mensaje {
+    min-height: 35px;
+    font-size: clamp(22px, 2.5vw, 34px);
+    font-weight: bold;
+    margin: 3px;
+}
+
+#resolucion {
+    display: none;
+    width: 100%;
+}
+
+.resultado-final {
+    font-size: clamp(27px, 3.2vw, 43px);
+    font-weight: bold;
+    margin: 5px;
+}
+
+.nueva {
+    background: #26834a;
+}
+
+.nueva:hover {
+    background: #176536;
+}
+
+@media (max-height: 650px) {
+    .contenedor {
+        padding: 6px 15px;
+    }
+
+    .circulos {
+        min-height: 45px;
+        max-height: 95px;
+        gap: 3px;
+    }
+
+    .circulo {
+        width: clamp(17px, 2vw, 25px);
+        height: clamp(17px, 2vw, 25px);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>SUMAS Y RESTAS DE NÚMEROS ENTEROS</h1>
+
+    <div>
+        <h2>¿Qué operación quieres resolver?</h2>
+
+        <select id="tipoOperacion" onchange="nuevaOperacion()">
+            <option value="suma">SUMAS</option>
+            <option value="resta">RESTAS</option>
+            <option value="ambas">SUMAS Y RESTAS ALEATORIAS</option>
+        </select>
+    </div>
+
+    <div>
+        <h2>Resuelve la siguiente operación:</h2>
+        <div class="suma" id="suma"></div>
+    </div>
+
+    <div class="grupos">
+
+        <div class="grupo">
+            <div class="etiqueta" id="etiqueta1"></div>
+            <div class="circulos" id="circulos1"></div>
+        </div>
+
+        <div class="grupo">
+            <div class="etiqueta" id="etiqueta2"></div>
+            <div class="circulos" id="circulos2"></div>
+        </div>
+
+    </div>
+
+    <div class="respuesta">
+        <label for="respuesta">Tu respuesta:</label>
+        <input type="number" id="respuesta" placeholder="¿?">
+        <button id="botonComprobar" onclick="comprobar()">
+            Comprobar
+        </button>
+    </div>
+
+    <div id="mensaje"></div>
+
+    <div id="resolucion">
+
+        <h2>Resolución de la operación</h2>
+
+        <div class="resultado-final" id="resultadoNumerico"></div>
+
+        <div class="grupo">
+            <div class="etiqueta">Representación del resultado:</div>
+            <div class="circulos" id="circulosResultado"></div>
+        </div>
+
+        <button class="nueva" onclick="nuevaOperacion()">
+            ¡Resolver otra operación!
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+let numero1;
+let numero2;
+let resultado;
+let operacionActual;
+
+// Mostrar una operación sin paréntesis
+function mostrarOperacion(a, b, operacion) {
+
+    if (operacion === "suma") {
+        return a + (b < 0
+            ? " - " + Math.abs(b)
+            : " + " + b);
+    }
+
+    return a + (b < 0
+        ? " + " + Math.abs(b)
+        : " - " + b);
+}
+
+// Dibujar los círculos de un número entero
+function dibujarCirculos(elemento, numero) {
+
+    elemento.innerHTML = "";
+
+    if (numero === 0) {
+        elemento.innerHTML =
+            '<span class="cero">0 (sin círculos)</span>';
+        return;
+    }
+
+    const color = numero > 0 ? "rojo" : "azul";
+
+    for (let i = 0; i < Math.abs(numero); i++) {
+        const circulo = document.createElement("div");
+        circulo.className = "circulo " + color;
+        elemento.appendChild(circulo);
+    }
+}
+
+// Generar una nueva operación
+function nuevaOperacion() {
+
+    const seleccion =
+        document.getElementById("tipoOperacion").value;
+
+    if (seleccion === "ambas") {
+        operacionActual =
+            Math.random() < 0.5 ? "suma" : "resta";
+    } else {
+        operacionActual = seleccion;
+    }
+
+    numero1 = Math.floor(Math.random() * 19) - 9;
+    numero2 = Math.floor(Math.random() * 19) - 9;
+
+    if (operacionActual === "suma") {
+        resultado = numero1 + numero2;
+    } else {
+        resultado = numero1 - numero2;
+    }
+
+    document.getElementById("suma").textContent =
+        mostrarOperacion(numero1, numero2, operacionActual);
+
+    document.getElementById("etiqueta1").textContent =
+        "Primer número: " + numero1;
+
+    document.getElementById("etiqueta2").textContent =
+        "Segundo número: " + numero2;
+
+    dibujarCirculos(
+        document.getElementById("circulos1"),
+        numero1
+    );
+
+    dibujarCirculos(
+        document.getElementById("circulos2"),
+        numero2
+    );
+
+    document.getElementById("respuesta").value = "";
+    document.getElementById("respuesta").disabled = false;
+
+    document.getElementById("mensaje").textContent = "";
+    document.getElementById("resolucion").style.display = "none";
+
+    document.getElementById("botonComprobar").disabled = false;
+}
+
+// Comprobar la respuesta
+function comprobar() {
+
+    const campo = document.getElementById("respuesta");
+    const valor = campo.value.trim();
+
+    if (valor === "" || !Number.isInteger(Number(valor))) {
+        document.getElementById("mensaje").textContent =
+            "Introduce un número entero.";
+        document.getElementById("mensaje").style.color =
+            "#b36b00";
+        return;
+    }
+
+    const respuestaAlumno = Number(valor);
+    const mensaje = document.getElementById("mensaje");
+
+    if (respuestaAlumno === resultado) {
+        mensaje.textContent = "¡Correcto!";
+        mensaje.style.color = "#26834a";
+    } else {
+        mensaje.textContent =
+            "No es correcto. La solución es " + resultado + ".";
+        mensaje.style.color = "#c62828";
+    }
+
+    document.getElementById("resultadoNumerico").textContent =
+        mostrarOperacion(numero1, numero2, operacionActual) +
+        " = " + resultado;
+
+    dibujarCirculos(
+        document.getElementById("circulosResultado"),
+        resultado
+    );
+
+    document.getElementById("resolucion").style.display = "block";
+
+    campo.disabled = true;
+    document.getElementById("botonComprobar").disabled = true;
+}
+
+// Iniciar el programa
+nuevaOperacion();
+
+</script>
+
+</body>
+</html>
